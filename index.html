@@ -3,254 +3,507 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Vaqtga oid so'zlarning ko'p tilli qiyosiy jadvali</title>
+    <title>HSK 2 NEW3.0 - Lesson 15</title>
+    
+    <!-- 引入 Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- 引入 React 和 ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    
+    <!-- 引入 Babel 以便在浏览器中编译 JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap');
-        body { font-family: 'Inter', sans-serif; }
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        /* 3D 翻转卡片及滚动条样式 */
+        .perspective-1000 { perspective: 1000px; }
+        .transform-style-preserve-3d { transform-style: preserve-3d; }
+        .backface-hidden { backface-visibility: hidden; }
+        .rotate-y-180 { transform: rotateY(180deg); }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #475569; }
     </style>
 </head>
-<body class="bg-slate-100 text-slate-900">
+<body class="bg-slate-950 text-slate-200 antialiased selection:bg-amber-500/30">
+    
+    <!-- React 应用的挂载点 -->
+    <div id="root"></div>
 
-    <div id="app" class="min-h-screen p-3 md:p-8">
-        <div class="max-w-7xl mx-auto pb-12">
-            <!-- Header -->
-            <header class="mb-8 md:mb-12 text-center px-2">
-                <div class="flex flex-col md:flex-row items-center justify-center gap-2 md:gap-3 mb-4">
-                    <i data-lucide="languages" class="text-blue-600 w-8 h-8 md:w-10 md:h-10"></i>
-                    <h1 class="text-xl md:text-3xl font-black text-slate-800 tracking-tight leading-tight">
-                        Vaqtga oid so'zlarning ko'p tilli qiyosiy jadvali
-                    </h1>
-                </div>
-                <h2 class="text-md md:text-xl font-semibold text-blue-600 mb-2 px-4">
-                    Dilfuza Kāng lǎo shī bilan xitoy tilini o'rganmiz
-                </h2>
-                <p class="text-slate-500 italic text-xs md:text-sm">Chinese (pinyin) • O'zbekcha • Русский</p>
-            </header>
+    <script type="text/babel">
+        const { useState, useEffect } = React;
 
-            <!-- Timeline Scales Container -->
-            <div id="timeline-container" class="space-y-10 md:space-y-16">
-                <!-- Content will be injected by JS -->
-            </div>
+        // --- ICONS (替代 lucide-react) ---
+        const Volume2 = ({ size = 24, className = "" }) => <svg width={size} height={size} className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>;
+        const ChevronRight = ({ size = 24, className = "" }) => <svg width={size} height={size} className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>;
+        const ChevronLeft = ({ size = 24, className = "" }) => <svg width={size} height={size} className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>;
+        const CheckCircle2 = ({ size = 24, className = "" }) => <svg width={size} height={size} className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>;
+        const RefreshCw = ({ size = 24, className = "" }) => <svg width={size} height={size} className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>;
+        const BookOpen = ({ size = 24, className = "" }) => <svg width={size} height={size} className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>;
+        const MessageCircle = ({ size = 24, className = "" }) => <svg width={size} height={size} className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>;
+        const FileTextIcon = ({ size = 24, className = "" }) => <svg width={size} height={size} className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>;
+        const CheckSquare = ({ size = 24, className = "" }) => <svg width={size} height={size} className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 11 12 14 22 4"></polyline><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>;
+        const Edit3 = ({ size = 24, className = "" }) => <svg width={size} height={size} className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>;
+        const Award = ({ size = 24, className = "" }) => <svg width={size} height={size} className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="8" r="7"></circle><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline></svg>;
 
-            <!-- Final Footer -->
-            <footer class="mt-12 mb-8 text-center text-slate-400 text-xs md:text-sm border-t border-slate-200 pt-8 px-4 leading-relaxed">
-                <p>© 2026 Dilfuza Kāng lǎo shī (telegram@diffila)</p>
-            </footer>
-        </div>
-    </div>
-
-    <script>
-        const apiKey = "";
-        let loadingId = null;
-
-        const timeData = [
-            {
-                category: '日期 (Kunlar / Дни)',
-                items: [
-                    { label: '前天', pinyin: 'qiántiān', uz: 'oldingi kun', ru: 'позавчера', offset: -2, type: 'past' },
-                    { label: '昨天', pinyin: 'zuótiān', uz: 'kecha', ru: 'вчера', offset: -1, type: 'past' },
-                    { label: '今天', pinyin: 'jīntiān', uz: 'bugun', ru: 'сегодня', offset: 0, type: 'present' },
-                    { label: '明天', pinyin: 'míngtiān', uz: 'ertaga', ru: 'завтра', offset: 1, type: 'future' },
-                    { label: '后天', pinyin: 'hòutiān', uz: 'indin', ru: 'послезавтра', offset: 2, type: 'future' },
-                ]
-            },
-            {
-                category: '星期 (Haftalar / Недели)',
-                items: [
-                    { label: '上上个星期', pinyin: 'shàng shàng gè xīngqī', uz: "o'tgan haftadan oldin", ru: 'позапрошлая неделя', offset: -2, type: 'past' },
-                    { label: '上个星期', pinyin: 'shàng gè xīngqī', uz: "o'tgan hafta", ru: 'на прошлой неделе', offset: -1, type: 'past' },
-                    { label: '这个星期', pinyin: 'zhège xīngqī', uz: 'shu hafta', ru: 'на этой неделе', offset: 0, type: 'present' },
-                    { label: '下个星期', pinyin: 'xià gè xīngqī', uz: 'kelasi hafta', ru: 'на следующей неделе', offset: 1, type: 'future' },
-                    { label: '下下个星期', pinyin: 'xià xià gè xīngqī', uz: 'kelasi haftadan keyin', ru: 'через неделю', offset: 2, type: 'future' },
-                ]
-            },
-            {
-                category: '月份 (Oylar / Месяцы)',
-                items: [
-                    { label: '上上个月', pinyin: 'shàng shàng gè yuè', uz: "o'tgan oydan oldin", ru: 'позапрошлый месяц', offset: -2, type: 'past' },
-                    { label: '上个月', pinyin: 'shàng gè yuè', uz: "o'tgan oy", ru: 'в прошлом месяце', offset: -1, type: 'past' },
-                    { label: '这个月', pinyin: 'zhège yuè', uz: 'shu oy', ru: 'в этом месяце', offset: 0, type: 'present' },
-                    { label: '下个月', pinyin: 'xià gè yuè', uz: 'kelasi oy', ru: 'в следующем месяце', offset: 1, type: 'future' },
-                    { label: '下下个月', pinyin: 'xià xià gè yuè', uz: 'kelasi oydan keyin', ru: 'через месяц', offset: 2, type: 'future' },
-                ]
-            },
-            {
-                category: '年份 (Yillar / Годы)',
-                items: [
-                    { label: '前年', pinyin: 'qiánnián', uz: 'ikki yil oldin', ru: 'позапрошлый год', offset: -2, type: 'past' },
-                    { label: '去年', pinyin: 'qùnián', uz: "o'tgan yili", ru: 'прошлый год', offset: -1, type: 'past' },
-                    { label: '今年', pinyin: 'jīnnián', uz: 'shu yil', ru: 'этот год', offset: 0, type: 'present' },
-                    { label: '明年', pinyin: 'míngnián', uz: 'kelasi yili', ru: 'следующий год', offset: 1, type: 'future' },
-                    { label: '后年', pinyin: 'hòunián', uz: 'ikki yildan keyin', ru: 'послеследующий год', offset: 2, type: 'future' },
-                ]
-            }
+        // --- DATA ---
+        const vocabData = [
+          { zh: '姓名', pinyin: 'xìngmíng', uz: 'ism', ru: 'имя', en: 'name' },
+          { zh: '出国', pinyin: 'chūguó', uz: 'chet elga chiqish', ru: 'поехать за границу', en: 'go abroad' },
+          { zh: '门票', pinyin: 'ménpiào', uz: 'kirish chiptasi', ru: 'входной билет', en: 'entrance ticket' },
+          { zh: '高中', pinyin: 'gāozhōng', uz: 'yuqori sinf (litsey)', ru: 'старшая школа', en: 'high school' },
+          { zh: '出门', pinyin: 'chūmén', uz: 'uydan chiqish', ru: 'выходить из дома', en: 'leave home' },
+          { zh: '路', pinyin: 'lù', uz: "yo'l", ru: 'дорога; путь', en: 'road; way' },
+          { zh: '机场', pinyin: 'jīchǎng', uz: 'aeroport', ru: 'аэропорт', en: 'airport' },
+          { zh: '机票', pinyin: 'jīpiào', uz: 'aviachipta', ru: 'авиабилет', en: 'air ticket' },
+          { zh: '飞', pinyin: 'fēi', uz: 'uchmoq', ru: 'летать', en: 'fly' },
+          { zh: '好像', pinyin: 'hǎoxiàng', uz: "o'xshamoq", ru: 'похоже, как будто', en: 'be like' },
+          { zh: '鸟', pinyin: 'niǎo', uz: 'qush', ru: 'птица', en: 'bird' },
+          { zh: '颐和园', pinyin: 'Yíhé Yuán', uz: 'Yozgi saroy', ru: 'Летний дворец (Ихэюань)', en: 'Summer Palace' }
         ];
 
-        function pcmToWav(pcmData, sampleRate) {
-            const buffer = new ArrayBuffer(44 + pcmData.length * 2);
-            const view = new DataView(buffer);
-            const writeString = (offset, string) => {
-                for (let i = 0; i < string.length; i++) {
-                    view.setUint8(offset + i, string.charCodeAt(i));
-                }
-            };
-            writeString(0, 'RIFF');
-            view.setUint32(4, 32 + pcmData.length * 2, true);
-            writeString(8, 'WAVE');
-            writeString(12, 'fmt ');
-            view.setUint32(16, 16, true);
-            view.setUint16(20, 1, true);
-            view.setUint16(22, 1, true);
-            view.setUint32(24, sampleRate, true);
-            view.setUint32(28, sampleRate * 2, true);
-            view.setUint16(32, 2, true);
-            view.setUint16(34, 16, true);
-            writeString(36, 'data');
-            view.setUint32(40, pcmData.length * 2, true);
-            for (let i = 0; i < pcmData.length; i++) {
-                view.setInt16(44 + i * 2, pcmData[i], true);
-            }
-            return new Blob([buffer], { type: 'audio/wav' });
-        }
+        const dialoguesData = [
+          {
+            title: "Text 1: 在教室，同学们在考试",
+            lines: [
+              { speaker: "王一飞", zh: "考试就要开始了，请大家写上姓名，写好后就可以做题了。", pinyin: "Kǎoshì jiù yào kāishǐ le, qǐng dàjiā xiě shàng xìngmíng, xiě hǎo hòu jiù kěyǐ zuò tí le.", uz: "Imtihon boshlanish arafasida, iltimos, ismingizni yozing, yozib bo'lgach, savollarni ishlashni boshlashingiz mumkin.", ru: "Экзамен скоро начнется. Пожалуйста, напишите свое имя, после чего можете приступать к заданиям.", en: "The exam is about to begin. Please write down your name, and once you're done, you can start answering the questions." },
+              { speaker: "白家月", zh: "老师，我做完了。", pinyin: "Lǎoshī, wǒ zuò wán le.", uz: "O'qituvchi, men tugatdim.", ru: "Учитель, я закончила.", en: "Teacher, I'm finished." },
+              { speaker: "陈天中", zh: "老师，我也做完了。", pinyin: "Lǎoshī, wǒ yě zuò wán le.", uz: "O'qituvchi, men ham tugatdim.", ru: "Учитель, я тоже закончил.", en: "Teacher, I'm finished too." },
+              { speaker: "王一飞", zh: "对了，你们考完试想做什么？", pinyin: "Duì le, nǐmen kǎo wán shì xiǎng zuò shénme?", uz: "Aytgancha, imtihondan keyin nima qilmoqchisizlar?", ru: "Кстати, что вы хотите делать после экзамена?", en: "Oh, what are you going to do after the exam?" },
+              { speaker: "白家月", zh: "我很想去中国，虽然去过一次，但是很想再去一次。", pinyin: "Wǒ hěn xiǎng qù Zhōngguó, suīrán qùguo yí cì, dànshì hěn xiǎng zài qù yí cì.", uz: "Men Xitoyga borishni juda xohlayman, garchi bir marta borgan bo'lsam ham, yana bir marta borishni juda xohlayman.", ru: "Я очень хочу поехать в Китай. Хотя я уже была там один раз, очень хочу поехать еще раз.", en: "I really want to go to China. Although I've been there once, I really want to go again." },
+              { speaker: "王一飞", zh: "不错，到中国后你就可以经常说中文了。", pinyin: "Búcuò, dào Zhōngguó hòu nǐ jiù kěyǐ jīngcháng shuō Zhōngwén le.", uz: "Yaxshi, Xitoyga borganingizdan keyin xitoy tilida tez-tez gapira olasiz.", ru: "Неплохо, приехав в Китай, ты сможешь часто говорить по-китайски.", en: "Good, you can often speak Chinese after arriving in China." }
+            ]
+          },
+          {
+            title: "Text 2: 在咖啡店，李文和白家月在聊天儿",
+            lines: [
+              { speaker: "白家月", zh: "考完试了，我现在可以出国旅游了。", pinyin: "Kǎo wán shì le, wǒ xiànzài kěyǐ chūguó lǚyóu le.", uz: "Imtihon tugadi, endi chet elga sayohatga chiqishim mumkin.", ru: "Экзамен сдан, теперь я могу поехать путешествовать за границу.", en: "The exam is over, now I can travel abroad." },
+              { speaker: "李文", zh: "你要去哪儿？", pinyin: "Nǐ yào qù nǎr?", uz: "Qayerga bormoqchisiz?", ru: "Куда ты хочешь поехать?", en: "Where are you going to go?" },
+              { speaker: "白家月", zh: "我要再去一次北京。", pinyin: "Wǒ yào zài qù yí cì Běijīng.", uz: "Men yana bir marta Pekinga bormoqchiman.", ru: "Я хочу еще раз поехать в Пекин.", en: "I want to go to Beijing again." },
+              { speaker: "李文", zh: "为什么还去北京？", pinyin: "Wèi shénme hái qù Běijīng?", uz: "Nega yana Pekinga?", ru: "Почему снова в Пекин?", en: "Why go to Beijing again?" },
+              { speaker: "白家月", zh: "因为我想再吃一次烤鸭，再喝一次奶茶，再去北京大学看一次电影......", pinyin: "Yīnwèi wǒ xiǎng zài chī yí cì kǎoyā, zài hē yí cì nǎichá, zài qù Běijīng Dàxué kàn yí cì diànyǐng...", uz: "Chunki men yana bir marta qovurilgan o'rdak yeyishni, yana sutli choy ichishni va Pekin universitetida yana kino ko'rishni xohlayman...", ru: "Потому что я хочу еще раз поесть утку по-пекински, еще раз выпить чай с молоком, еще раз пойти в Пекинский университет посмотреть фильм...", en: "Because I want to eat roast duck again, drink milk tea again, and go to Peking University to watch a movie again..." },
+              { speaker: "李文", zh: "你想做的事情很多啊！", pinyin: "Nǐ xiǎng zuò de shìqing hěn duō a!", uz: "Qilmoqchi bo'lgan ishlaringiz juda ko'p-ku!", ru: "У тебя так много дел!", en: "You want to do a lot of things!" },
+              { speaker: "白家月", zh: "是啊，你看，我还在网上买好颐和园的门票了呢。", pinyin: "Shì a, nǐ kàn, wǒ hái zài wǎngshàng mǎi hǎo Yíhé Yuán de ménpiào le ne.", uz: "Ha, qarang, men hatto Yozgi saroyga internet orqali chipta ham sotib oldim.", ru: "Да, смотри, я даже уже купила билет в Ихэюань в интернете.", en: "Yes, look, I've even bought the ticket for the Summer Palace online." },
+              { speaker: "李文", zh: "我的高中同学就在颐和园上班，可以让他给你好好介绍介绍。", pinyin: "Wǒ de gāozhōng tóngxué jiù zài Yíhé Yuán shàngbān, kěyǐ ràng tā gěi nǐ hǎohǎo jièshào jièshào.", uz: "Mening yuqori sinfdagi sinfdoshim Yozgi saroyda ishlaydi, unga aytaman sizga yaxshilab tanishtiradi.", ru: "Мой одноклассник из старшей школы работает в Ихэюань, можно попросить его хорошо все тебе показать.", en: "My high school classmate works at the Summer Palace, I can ask him to give you a good tour." },
+              { speaker: "白家月", zh: "太好了！出门旅游，多 个朋友多条路。", pinyin: "Tài hǎo le! Chūmén lǚyóu, duō ge péngyou duō tiáo lù.", uz: "Juda yaxshi! Sayohatga chiqqanda do'st qancha ko'p bo'lsa, yo'l shuncha oson bo'ladi.", ru: "Отлично! В путешествии чем больше друзей, тем больше путей.", en: "That's great! When traveling, the more friends you have, the more paths you have." }
+            ]
+          },
+          {
+            title: "Text 3: 在咖啡店，李文和白家月在聊天儿",
+            lines: [
+              { speaker: "白家月", zh: "李文，你有一年没回国了吧？", pinyin: "Lǐ Wén, nǐ yǒu yì nián méi huí guó le ba?", uz: "Li Ven, sizning vataningizga qaytmaganingizga bir yil bo'ldi, to'g'rimi?", ru: "Ли Вэнь, ты уже год не возвращался на родину, да?", en: "Li Wen, you haven't been back to your home country for a year, right?" },
+              { speaker: "李文", zh: "不到一年。我六月的时候回去了一次。", pinyin: "Bú dào yì nián. Wǒ Liùyuè de shíhou huíqù le yí cì.", uz: "Bir yilga bormadi. Iyun oyida bir marta qaytib kelgandim.", ru: "Меньше года. Я возвращался один раз в июне.", en: "Less than a year. I went back once in June." },
+              { speaker: "白家月", zh: "我怎么忘了？还是我送你去的机场呢。", pinyin: "Wǒ zěnme wàng le? Hái shì wǒ sòng nǐ qù de jīchǎng ne.", uz: "Qanday qilib esimdan chiqardim? Sizni aeroportga men kuzatib qo'ygandim-ku.", ru: "Как я могла забыть? Ведь я же отвозила тебя в аэропорт.", en: "How could I forget? I was the one who took you to the airport." },
+              { speaker: "李文", zh: "是啊。", pinyin: "Shì a.", uz: "Ha.", ru: "Да.", en: "Yes." },
+              { speaker: "白家月", zh: "我记得你那次的机票很便宜。", pinyin: "Wǒ jìde nǐ nà cì de jīpiào hěn piányi.", uz: "Esimda, o'sha safargi aviachiptangiz juda arzon edi.", ru: "Я помню, что твой билет в тот раз был очень дешевым.", en: "I remember your air ticket that time was very cheap." },
+              { speaker: "李文", zh: "没错，可能因为那个时候去北京的人不多吧。", pinyin: "Méi cuò, kěnéng yīnwèi nàge shíhou qù Běijīng de rén bù duō ba.", uz: "To'g'ri, ehtimol o'sha paytda Pekinga boradiganlar unchalik ko'p bo'lmagani uchundir.", ru: "Верно, возможно, потому что в время было мало людей, летящих в Пекин.", en: "That's right, maybe because there weren't many people going to Beijing at that time." },
+              { speaker: "白家月", zh: "这次的机票虽然有点儿贵，但想到就要飞北京了，我还是很高兴的。", pinyin: "Zhè cì de jīpiào suīrán yǒudiǎnr guì, dàn xiǎngdào jiù yào fēi Běijīng le, wǒ hái shì hěn gāoxìng de.", uz: "Garchi bu safargi aviachipta biroz qimmat bo'lsa-da, Pekinga uchishimni o'ylab, baribir juda xursandman.", ru: "Хотя билет в этот раз немного дорогой, думая о том, что скоро лечу в Пекин, я все равно очень рада.", en: "Although the ticket this time is a bit expensive, thinking about flying to Beijing soon, I am still very happy." }
+            ]
+          },
+          {
+            title: "Text 4: 在房间，李文在写日记",
+            lines: [
+              { speaker: "李文", zh: "我六月的时候回过一次北京，现在有半年多没回去了，我有点儿想家。就要过年了，我要回家过年。家月这次也要去北京，我们都是星期五的飞机。家月说我们好像小鸟，一起飞到北京，再一起飞回这里。", pinyin: "Wǒ Liùyuè de shíhou huíguo yí cì Běijīng, xiànzài yǒu bànnián duō méi huíqù le, wǒ yǒudiǎnr xiǎng jiā. Jiù yào guònián le, wǒ yào huí jiā guònián. Jiāyuè zhè cì yě yào qù Běijīng, wǒmen dōu shì Xīngqīwǔ de fēijī. Jiāyuè shuō wǒmen hǎoxiàng xiǎoniǎo, yìqǐ fēi dào Běijīng, zài yìqǐ fēi huí zhèlǐ.", uz: "Men iyun oyida Pekinga bir marta qaytgan edim, endi qaytmaganimga yarim yildan oshdi, uyni biroz sog'indim. Yangi yil yaqinlashmoqda, men bayramni nishonlash uchun uyga qaytaman. Jiayue ham bu safar Pekinga boradi, ikkalamizning samolyotimiz juma kuni. Jiayue aytishicha, biz xuddi kichkina qushlarga o'xshaymiz, birga Pekinga uchamiz va birga bu yerga qaytamiz.", ru: "Я возвращался в Пекин один раз в июне, сейчас уже больше полугода не был там, немного скучаю по дому. Скоро Новый год, я собираюсь поехать домой на праздники. Цзяюэ в этот раз тоже едет в Пекин, у нас у обоих рейс в пятницу. Цзяюэ сказала, что мы похожи на маленьких птичек: вместе полетим в Пекин и вместе прилетим обратно сюда.", en: "I went back to Beijing once in June, and now it's been over half a year since I went back. I miss home a bit. The Spring Festival is coming, and I want to go home for it. Jiayue is also going to Beijing this time, and we both have a flight on Friday. Jiayue says we are like little birds, flying to Beijing together and then flying back here together." }
+            ]
+          }
+        ];
 
-        async function speak(text, id) {
-            if (loadingId) return;
-            loadingId = id;
-            updateUI();
+        const grammarData = [
+          {
+            zhTitle: "动量补语(1)",
+            uzTitle: "Harakt miqdori to'ldiruvchisi (1)",
+            ruTitle: "Комплемент кратности действия (1)",
+            enTitle: "Complement of Frequency (1)",
+            uzDesc: "\"Son+次(cì)\" fe'ldan keyin qo'yilib, harakatning necha marta sodir bo'lganini bildiradi. Agar fe'ldan keyin keladigan to'ldiruvchi odam yoki joy nomi bo'lsa, u miqdor to'ldiruvchisidan oldin yoki keyin kelishi mumkin.",
+            ruDesc: "\"Числительное + 次 (cì)\" ставится после глагола, чтобы показать количество раз совершения действия. Если дополнение является именем человека или названием места, оно может стоять как до, так и после комплемента.",
+            enDesc: "\"Numeral + 次 (cì)\" is used after a verb to indicate the number of times an action occurs. If the object is a person or place name, it can be placed before or after the complement.",
+            examples: [
+              { zh: "我想去中国，虽然去过一次，但是很想再去一次。", pinyin: "Wǒ xiǎng qù Zhōngguó, suīrán qùguo yí cì, dànshì hěn xiǎng zài qù yí cì.", uz: "Men Xitoyga borishni xohlayman, garchi bir marta borgan bo'lsam ham, yana bir marta borishni xohlayman." },
+              { zh: "安妮去过一次北京。", pinyin: "Ānnī qùguo yí cì Běijīng.", uz: "Anna Pekinga bir marta borgan." },
+              { zh: "李文见了杨同乐两次。", pinyin: "Lǐ Wén jiàn le Yáng Tónglè liǎng cì.", uz: "Li Ven Yang Tongleni ikki marta ko'rdi." }
+            ]
+          },
+          {
+            zhTitle: "动量补语(2)",
+            uzTitle: "Harakt miqdori to'ldiruvchisi (2)",
+            ruTitle: "Комплемент кратности действия (2)",
+            enTitle: "Complement of Frequency (2)",
+            uzDesc: "Agar fe'ldan keyin ham miqdor to'ldiruvchisi, ham obyekt kelsa: obyekt narsa bo'lsa, odatda miqdor to'ldiruvchisidan keyin keladi; obyekt olmosh bo'lsa, miqdor to'ldiruvchisidan oldin keladi.",
+            ruDesc: "Если после глагола следует как комплемент кратности, так и дополнение: если дополнение обозначает предмет, оно обычно ставится после комплемента; если местоимение — перед комплементом.",
+            enDesc: "When a verb has both a complement of frequency and an object: if the object is a thing, it is placed after the complement; if a pronoun, it is placed before.",
+            examples: [
+              { zh: "我想再吃一次烤鸭，再喝一次奶茶。", pinyin: "Wǒ xiǎng zài chī yí cì kǎoyā, zài hē yí cì nǎichá.", uz: "Men yana bir marta qovurilgan o'rdak yeyishni va yana bir marta sutli choy ichishni xohlayman." },
+              { zh: "我想找他一次。", pinyin: "Wǒ xiǎng zhǎo tā yí cì.", uz: "Men uni bir marta qidirmoqchiman." },
+              { zh: "安妮来过这儿两次。", pinyin: "Ānnī lái guo zhèr liǎng cì.", uz: "Anna bu yerga ikki marta kelgan." }
+            ]
+          },
+          {
+            zhTitle: "“有”字句(2)",
+            uzTitle: "“有(yǒu)” gaplari (2)",
+            ruTitle: "Предложения с глаголом “有” (2)",
+            enTitle: "“有” Sentence (2)",
+            uzDesc: "\"有 + Son-miqdor so'z birikmasi\" ma'lum bir miqdorga yetganlikni bildiradi.",
+            ruDesc: "\"有 + Числительное и счетное слово\" указывает на достижение определенного количества.",
+            enDesc: "\"有 + Numeral-Measure Word Phrase\" indicates reaching a certain quantity.",
+            examples: [
+              { zh: "你有一年没回国了吧？", pinyin: "Nǐ yǒu yì nián méi huí guó le ba?", uz: "Siz bir yildan beri vataningizga qaytmagansiz, shundaymi?" },
+              { zh: "你女儿今年有10岁了吗？", pinyin: "Nǐ nǚ'ér jīnnián yǒu 10 suì le ma?", uz: "Qizingiz bu yil 10 yoshga to'ldimi?" },
+              { zh: "我有一个月没给家里打电话了。", pinyin: "Wǒ yǒu yí ge yuè méi gěi jiālǐ dǎ diànhuà le.", uz: "Men bir oydan beri uyga qo'ng'iroq qilmadim." }
+            ]
+          }
+        ];
 
-            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`;
-            const payload = {
-                contents: [{ parts: [{ text: text }] }],
-                systemInstruction: { parts: [{ text: "你是一个专业的中文老师。请只读出用户提供的中文词汇，不要说任何多余的话。保持语调清晰、自然。" }] },
-                generationConfig: {
-                    responseModalities: ["AUDIO"],
-                    speechConfig: {
-                        voiceConfig: { prebuiltVoiceConfig: { voiceName: "Aoede" } }
-                    }
-                },
-                model: "gemini-2.5-flash-preview-tts"
-            };
+        const vocabQuizData = [
+          { q: "姓名", options: ["ism", "aeroport", "uchmoq", "qush"], a: 0 },
+          { q: "出国", options: ["yuqori sinf", "chet elga chiqish", "uydan chiqish", "yo'l"], a: 1 },
+          { q: "门票", options: ["aviachipta", "o'xshamoq", "kirish chiptasi", "Yozgi saroy"], a: 2 },
+          { q: "高中", options: ["qush", "yuqori sinf (litsey)", "chet elga chiqish", "uchmoq"], a: 1 },
+          { q: "出门", options: ["uydan chiqish", "yo'l", "ism", "kirish chiptasi"], a: 0 },
+          { q: "路", options: ["aeroport", "aviachipta", "yo'l", "o'xshamoq"], a: 2 },
+          { q: "机场", options: ["aeroport", "Yozgi saroy", "qush", "yuqori sinf (litsey)"], a: 0 },
+          { q: "机票", options: ["chet elga chiqish", "aviachipta", "uchmoq", "uydan chiqish"], a: 1 },
+          { q: "飞", options: ["o'xshamoq", "yo'l", "ism", "uchmoq"], a: 3 },
+          { q: "好像", options: ["o'xshamoq", "kirish chiptasi", "Yozgi saroy", "aeroport"], a: 0 },
+          { q: "鸟", options: ["aviachipta", "qush", "yuqori sinf (litsey)", "chet elga chiqish"], a: 1 },
+          { q: "颐和园", options: ["Yozgi saroy", "uydan chiqish", "yo'l", "uchmoq"], a: 0 },
+          { q: "出国", options: ["ism", "qush", "aeroport", "chet elga chiqish"], a: 3 },
+          { q: "门票", options: ["kirish chiptasi", "aviachipta", "o'xshamoq", "yo'l"], a: 0 },
+          { q: "飞", options: ["uchmoq", "uydan chiqish", "Yozgi saroy", "yuqori sinf (litsey)"], a: 0 }
+        ];
 
-            try {
-                const response = await fetch(url, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(payload)
-                });
+        const grammarQuizData = [
+          { q: "我想去中国，虽然去过一（ ），但是很想再去一次。", options: ["次", "个", "本", "天"], a: 0 },
+          { q: "安妮去（ ）一次北京。", options: ["的", "着", "过", "了"], a: 2 },
+          { q: "李文见了杨同乐（ ）次。", options: ["二", "两", "双", "对"], a: 1 },
+          { q: "我想找（ ）一次。", options: ["他的", "他去", "他", "他来"], a: 2 },
+          { q: "安妮来过（ ）两次。", options: ["这个", "这", "这样", "这儿"], a: 3 },
+          { q: "你有（ ）年没回国了吧？", options: ["一", "个", "次", "第"], a: 0 },
+          { q: "你女儿今年（ ）10岁了吗？", options: ["是", "在", "多", "有"], a: 3 },
+          { q: "我想再吃一（ ）烤鸭。", options: ["次", "个", "只", "些"], a: 0 },
+          { q: "再去北京大学看一（ ）电影。", options: ["本", "次", "场", "个"], a: 1 },
+          { q: "考完试（ ），我现在可以出国旅游了。", options: ["过", "的", "了", "着"], a: 2 },
+          { q: "我们去过一（ ）颐和园。", options: ["个", "次", "天", "家"], a: 1 },
+          { q: "昨天他看了（ ）次书。", options: ["两", "二", "双", "些"], a: 0 },
+          { q: "我有半个（ ）没给家里打电话了。", options: ["天", "年", "月", "次"], a: 2 },
+          { q: "他（ ）三个月没来上课了。", options: ["有", "是", "在", "去"], a: 0 },
+          { q: "我想再去（ ）次北京。", options: ["两", "一", "个", "第"], a: 1 }
+        ];
 
-                const result = await response.json();
-                const audioData = result.candidates?.[0]?.content?.parts?.[0]?.inlineData;
+        const fillBlanksData = [
+          { q: "请大家写上___，写好后就可以做题了。", options: ["路", "姓名", "出国", "鸟"], a: 1 },
+          { q: "考完试了，我现在可以___旅游了。", options: ["飞", "机场", "出国", "好像"], a: 2 },
+          { q: "我还在网上买好颐和园的___了呢。", options: ["机票", "门票", "高中", "姓名"], a: 1 },
+          { q: "我的___同学就在颐和园上班。", options: ["高中", "飞", "出国", "路"], a: 0 },
+          { q: "太好了！___旅游，多 个朋友多条路。", options: ["出门", "鸟", "机场", "姓名"], a: 0 },
+          { q: "多 个朋友多条___。", options: ["路", "出国", "门票", "好像"], a: 0 },
+          { q: "还是我送你去的___呢。", options: ["机票", "飞", "机场", "高中"], a: 2 },
+          { q: "我记得你那次的___很便宜。", options: ["机票", "好像", "出门", "鸟"], a: 0 },
+          { q: "想到就要___北京了，我还是很高兴的。", options: ["出国", "路", "飞", "姓名"], a: 2 },
+          { q: "家月说我们___小鸟，一起飞到北京。", options: ["好像", "出门", "高中", "飞"], a: 0 },
+          { q: "树上有一只非常漂亮的___。", options: ["机票", "鸟", "机场", "门票"], a: 1 },
+          { q: "放假了，我们明天去___玩吧。", options: ["颐和园", "出国", "路", "好像"], a: 0 },
+          { q: "这条___很长，我们要走很久才能到。", options: ["门票", "飞", "路", "机场"], a: 2 },
+          { q: "我的一个朋友在___做服务员。", options: ["高中", "姓名", "机场", "鸟"], a: 2 },
+          { q: "他去英国___了，要两年后才回来。", options: ["飞", "出国", "出门", "好像"], a: 1 }
+        ];
 
-                if (audioData && audioData.data) {
-                    const binaryString = atob(audioData.data);
-                    const len = binaryString.length;
-                    const bytes = new Int16Array(len / 2);
-                    for (let i = 0; i < len; i += 2) {
-                        bytes[i / 2] = (binaryString.charCodeAt(i + 1) << 8) | binaryString.charCodeAt(i);
-                    }
-                    const sampleRateMatch = audioData.mimeType.match(/rate=(\d+)/);
-                    const sampleRate = sampleRateMatch ? parseInt(sampleRateMatch[1]) : 24000;
+        // --- UTILS ---
+        const playAudio = (text) => {
+          if ('speechSynthesis' in window) {
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'zh-CN';
+            utterance.rate = 0.85;
+            window.speechSynthesis.speak(utterance);
+          }
+        };
 
-                    const wavBlob = pcmToWav(bytes, sampleRate);
-                    const audioUrl = URL.createObjectURL(wavBlob);
-                    const audio = new Audio(audioUrl);
-                    audio.onended = () => {
-                        loadingId = null;
-                        updateUI();
-                        URL.revokeObjectURL(audioUrl);
-                    };
-                    audio.onerror = () => {
-                        loadingId = null;
-                        updateUI();
-                    };
-                    await audio.play();
-                } else {
-                    loadingId = null;
-                    updateUI();
-                }
-            } catch (error) {
-                console.error(error);
-                loadingId = null;
-                updateUI();
-            }
-        }
+        // --- COMPONENTS ---
 
-        function getTypeStyles(type) {
-            switch (type) {
-                case 'past': return 'bg-slate-50 text-slate-700 border-slate-200';
-                case 'present': return 'bg-blue-600 text-white border-blue-700 shadow-lg md:scale-110 z-20';
-                case 'future': return 'bg-emerald-50 text-emerald-700 border-emerald-200';
-                default: return 'bg-white text-slate-800 border-slate-200';
-            }
-        }
+        const Flashcards = () => {
+          const [index, setIndex] = useState(0);
+          const [flipped, setFlipped] = useState(false);
 
-        function updateUI() {
-            const container = document.getElementById('timeline-container');
-            container.innerHTML = timeData.map((section, sectionIdx) => `
-                <div class="relative bg-white p-4 md:p-6 rounded-2xl md:rounded-3xl shadow-sm border border-slate-200">
-                    <div class="flex items-center gap-2 md:gap-3 mb-6 md:mb-10 border-b border-slate-100 pb-3 md:pb-4">
-                        <div class="p-1.5 md:p-2 bg-blue-50 rounded-lg">
-                            <i data-lucide="clock" class="text-blue-600 w-5 h-5"></i>
-                        </div>
-                        <h2 class="text-lg md:text-xl font-bold text-slate-700">${section.category}</h2>
-                    </div>
+          const nextCard = () => {
+            setFlipped(false);
+            setTimeout(() => setIndex((i) => (i + 1) % vocabData.length), 150);
+          };
 
-                    <div class="absolute top-[175px] left-10 right-10 h-0.5 bg-slate-100 -z-0 hidden md:block"></div>
+          const prevCard = () => {
+            setFlipped(false);
+            setTimeout(() => setIndex((i) => (i - 1 + vocabData.length) % vocabData.length), 150);
+          };
 
-                    <div class="flex flex-col md:flex-row md:justify-around items-stretch md:items-start gap-4 md:gap-2 relative z-10 px-1">
-                        ${section.items.map((item, i) => {
-                            const id = `${sectionIdx}-${i}`;
-                            const isLoading = loadingId === id;
-                            const isPresent = item.type === 'present';
-                            
-                            return `
-                            <div class="flex flex-row md:flex-col items-center group w-full md:w-48 gap-3 md:gap-0">
-                                <div class="md:hidden w-10 flex-shrink-0 text-center">
-                                    <span class="text-[10px] font-mono font-bold ${isPresent ? 'text-blue-600' : 'text-slate-400'}">
-                                        ${item.offset === 0 ? 'NOW' : (item.offset > 0 ? '+' + item.offset : item.offset)}
-                                    </span>
-                                </div>
+          const card = vocabData[index];
 
-                                <div class="flex-grow md:w-full py-4 md:py-5 px-3 rounded-xl md:rounded-2xl border flex flex-col items-center transition-all duration-300 ${getTypeStyles(item.type)}">
-                                    <div class="flex items-center gap-2 mb-0.5">
-                                        <span class="text-xl md:text-2xl font-bold">${item.label}</span>
-                                        <button 
-                                            onclick="speak('${item.label}', '${id}')"
-                                            ${loadingId !== null ? 'disabled' : ''}
-                                            class="p-2 rounded-full transition-all ${isPresent ? 'bg-white/10 text-yellow-200' : 'bg-slate-100 text-blue-500'} ${loadingId !== null && !isLoading ? 'opacity-30' : 'opacity-100'}"
-                                        >
-                                            ${isLoading ? '<i data-lucide="loader-2" class="animate-spin w-4 h-4"></i>' : '<i data-lucide="volume-2" class="w-4 h-4"></i>'}
-                                        </button>
-                                    </div>
-                                    <span class="text-[11px] font-bold tracking-tight mb-2 text-center lowercase ${isPresent ? 'text-yellow-300' : 'text-amber-600'}">
-                                        ${item.pinyin}
-                                    </span>
-                                    <div class="w-8 h-px mb-2 ${isPresent ? 'bg-white/30' : 'bg-slate-200'}"></div>
-                                    <span class="text-[13px] md:text-[14px] font-semibold text-center mb-1 leading-tight flex items-center ${isPresent ? 'text-white' : 'text-blue-800'}">
-                                        ${item.uz}
-                                    </span>
-                                    <span class="text-[10px] md:text-[11px] text-center opacity-80 leading-tight ${isPresent ? 'text-blue-50' : 'text-slate-500 italic'}">
-                                        ${item.ru}
-                                    </span>
-                                </div>
-
-                                <span class="hidden md:inline-block mt-3 text-[10px] font-mono px-2 py-0.5 rounded-full ${isPresent ? 'bg-blue-100 text-blue-600 font-bold' : 'bg-slate-100 text-slate-400'}">
-                                    ${item.offset === 0 ? 'CURRENT' : (item.offset > 0 ? '+' + item.offset : item.offset)}
-                                </span>
-                            </div>
-                        `;}).join('')}
-                    </div>
+          return (
+            <div className="flex flex-col items-center justify-center p-4 h-full">
+              <div 
+                className="relative w-full max-w-md h-80 perspective-1000 cursor-pointer"
+                onClick={() => setFlipped(!flipped)}
+              >
+                <div className={`w-full h-full transition-transform duration-500 transform-style-preserve-3d ${flipped ? 'rotate-y-180' : ''}`}>
+                  {/* Front */}
+                  <div className="absolute w-full h-full backface-hidden bg-slate-800 border border-amber-500/30 rounded-2xl shadow-2xl flex flex-col items-center justify-center p-8">
+                    <span className="text-6xl font-bold text-amber-400 mb-6">{card.zh}</span>
+                    <button 
+                      onClick={(e) => { e.stopPropagation(); playAudio(card.zh); }}
+                      className="mt-4 p-3 rounded-full bg-slate-700 hover:bg-amber-500 hover:text-slate-900 transition-colors text-amber-400"
+                    >
+                      <Volume2 size={28} />
+                    </button>
+                  </div>
+                  {/* Back */}
+                  <div className="absolute w-full h-full backface-hidden rotate-y-180 bg-slate-700 border border-amber-500/50 rounded-2xl shadow-2xl flex flex-col items-center justify-center p-8 text-center">
+                     <span className="text-4xl text-amber-300 font-medium mb-4">{card.pinyin}</span>
+                     <div className="space-y-3 text-lg text-slate-200">
+                       <p><span className="text-amber-500/70 text-sm uppercase mr-2">UZ</span> {card.uz}</p>
+                       <p><span className="text-amber-500/70 text-sm uppercase mr-2">RU</span> {card.ru}</p>
+                       <p><span className="text-amber-500/70 text-sm uppercase mr-2">EN</span> {card.en}</p>
+                     </div>
+                  </div>
                 </div>
-            `).join('');
-            lucide.createIcons();
+              </div>
+              <div className="flex items-center gap-6 mt-8">
+                <button onClick={prevCard} className="p-3 rounded-full bg-slate-800 hover:bg-slate-700 text-amber-400 border border-slate-600 transition-all"><ChevronLeft size={24} /></button>
+                <span className="text-slate-300 font-mono">{index + 1} / {vocabData.length}</span>
+                <button onClick={nextCard} className="p-3 rounded-full bg-slate-800 hover:bg-slate-700 text-amber-400 border border-slate-600 transition-all"><ChevronRight size={24} /></button>
+              </div>
+            </div>
+          );
+        };
+
+        const QuizComponent = ({ data, title, langConstraint }) => {
+          const [currentQ, setCurrentQ] = useState(0);
+          const [score, setScore] = useState(0);
+          const [showResult, setShowResult] = useState(false);
+          const [selected, setSelected] = useState(null);
+
+          const handleSelect = (idx) => {
+            if (selected !== null) return;
+            setSelected(idx);
+            if (idx === data[currentQ].a) {
+              setScore(s => s + 1);
+            }
+            setTimeout(() => {
+              if (currentQ + 1 < data.length) {
+                setCurrentQ(q => q + 1);
+                setSelected(null);
+              } else {
+                setShowResult(true);
+              }
+            }, 1000);
+          };
+
+          const restart = () => {
+            setCurrentQ(0);
+            setScore(0);
+            setShowResult(false);
+            setSelected(null);
+          };
+
+          if (showResult) {
+            return (
+              <div className="flex flex-col items-center justify-center h-full space-y-6">
+                <div className="text-amber-400"><Award size={64} /></div>
+                <h2 className="text-3xl font-bold text-slate-100">Natija (Result)</h2>
+                <p className="text-2xl text-amber-300">{score} / {data.length}</p>
+                <button onClick={restart} className="flex items-center gap-2 px-6 py-3 bg-amber-500 text-slate-900 font-bold rounded-lg hover:bg-amber-400 transition-colors">
+                  <RefreshCw size={20} /> Qayta boshlash
+                </button>
+              </div>
+            );
+          }
+
+          const q = data[currentQ];
+
+          return (
+            <div className="w-full max-w-2xl mx-auto flex flex-col h-full py-8">
+              <div className="flex justify-between items-center mb-6 border-b border-slate-700 pb-4">
+                <h2 className="text-xl font-bold text-amber-400">{title}</h2>
+                <span className="bg-slate-800 px-3 py-1 rounded-full text-sm text-slate-300">Savol {currentQ + 1} / {data.length}</span>
+              </div>
+              <div className="bg-slate-800 border border-slate-700 rounded-xl p-8 mb-6 shadow-xl flex-grow flex flex-col justify-center">
+                <div className="text-center mb-8">
+                  <h3 className="text-4xl font-bold text-slate-100 mb-4">{q.q}</h3>
+                  {langConstraint !== 'chinese_only' && <button onClick={() => playAudio(q.q.replace(/___/g, ''))} className="text-amber-500 hover:text-amber-400"><Volume2 size={24}/></button>}
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {q.options.map((opt, idx) => {
+                    let btnClass = "bg-slate-700 hover:bg-slate-600 text-slate-200 border-slate-600";
+                    if (selected !== null) {
+                      if (idx === q.a) btnClass = "bg-green-600 border-green-500 text-white";
+                      else if (idx === selected) btnClass = "bg-red-600 border-red-500 text-white";
+                      else btnClass = "bg-slate-800 border-slate-700 text-slate-500 opacity-50";
+                    }
+                    return (
+                      <button
+                        key={idx}
+                        onClick={() => handleSelect(idx)}
+                        disabled={selected !== null}
+                        className={`p-4 border rounded-lg text-lg font-medium transition-all ${btnClass}`}
+                      >
+                        {opt}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          );
+        };
+
+        const Dialogues = () => {
+          return (
+            <div className="max-w-3xl mx-auto space-y-8 pb-10">
+              {dialoguesData.map((dialogue, dIdx) => (
+                <div key={dIdx} className="bg-slate-800/80 border border-slate-700 rounded-xl overflow-hidden shadow-xl">
+                  <div className="bg-slate-900/50 p-4 border-b border-slate-700">
+                    <h3 className="text-lg font-bold text-amber-400">{dialogue.title}</h3>
+                  </div>
+                  <div className="p-6 space-y-6">
+                    {dialogue.lines.map((line, lIdx) => (
+                      <div key={lIdx} className="flex gap-4">
+                        <button 
+                          onClick={() => playAudio(line.zh)}
+                          className="mt-1 flex-shrink-0 w-10 h-10 rounded-full bg-slate-700 text-amber-400 flex items-center justify-center hover:bg-amber-500 hover:text-slate-900 transition-colors"
+                        >
+                          <Volume2 size={20} />
+                        </button>
+                        <div>
+                          <p className="text-xl text-slate-100 font-medium mb-1"><span className="text-amber-500 mr-2">{line.speaker}:</span>{line.zh}</p>
+                          <p className="text-amber-300/80 mb-2">{line.pinyin}</p>
+                          <div className="space-y-1 text-sm text-slate-400">
+                            <p><span className="text-slate-500 uppercase mr-1 text-xs">UZ:</span> {line.uz}</p>
+                            <p><span className="text-slate-500 uppercase mr-1 text-xs">RU:</span> {line.ru}</p>
+                            <p><span className="text-slate-500 uppercase mr-1 text-xs">EN:</span> {line.en}</p>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          );
+        };
+
+        const Grammar = () => {
+          return (
+            <div className="max-w-3xl mx-auto space-y-8 pb-10">
+              {grammarData.map((item, idx) => (
+                <div key={idx} className="bg-slate-800/80 border border-slate-700 rounded-xl overflow-hidden shadow-xl">
+                  <div className="bg-slate-900/50 p-5 border-b border-slate-700">
+                    <h3 className="text-2xl font-bold text-amber-400 mb-2">{item.zhTitle}</h3>
+                    <p className="text-sm font-medium text-amber-300/80">{item.uzTitle} | {item.ruTitle} | {item.enTitle}</p>
+                  </div>
+                  <div className="p-6 space-y-6">
+                    <div className="bg-slate-900/40 p-4 rounded-lg border border-slate-700/50 space-y-3 text-slate-300">
+                      <p><strong className="text-slate-400">UZ:</strong> {item.uzDesc}</p>
+                      <p><strong className="text-slate-400">RU:</strong> {item.ruDesc}</p>
+                      <p><strong className="text-slate-400">EN:</strong> {item.enDesc}</p>
+                    </div>
+                    <div>
+                      <h4 className="text-lg font-semibold text-slate-200 mb-4 border-b border-slate-700 pb-2">Misollar (Examples)</h4>
+                      <div className="space-y-4">
+                        {item.examples.map((ex, eIdx) => (
+                          <div key={eIdx} className="bg-slate-700/30 p-4 rounded-lg flex items-start gap-4">
+                             <button onClick={() => playAudio(ex.zh)} className="text-amber-500 hover:text-amber-400 mt-1"><Volume2 size={20}/></button>
+                             <div>
+                               <p className="text-lg text-slate-100">{ex.zh}</p>
+                               <p className="text-amber-300/80 text-sm mt-1">{ex.pinyin}</p>
+                               <p className="text-slate-400 text-sm mt-1">{ex.uz}</p>
+                             </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          );
+        };
+
+        // --- MAIN APP COMPONENT ---
+
+        function App() {
+          const [activeTab, setActiveTab] = useState('flashcards');
+
+          const tabs = [
+            { id: 'flashcards', label: 'Fleshkartalar', icon: BookOpen },
+            { id: 'vocabQuiz', label: "Lug'at testi", icon: CheckSquare },
+            { id: 'dialogues', label: 'Muloqot', icon: MessageCircle },
+            { id: 'grammar', label: 'Grammatika', icon: FileTextIcon },
+            { id: 'grammarQuiz', label: 'Grammatika testi', icon: CheckCircle2 },
+            { id: 'fillBlanks', label: "So'zlarni to'ldirish", icon: Edit3 }
+          ];
+
+          return (
+            <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 text-slate-200 font-sans">
+              
+              {/* Header */}
+              <header className="bg-slate-950/80 backdrop-blur-md border-b border-slate-800 sticky top-0 z-10">
+                <div className="max-w-6xl mx-auto px-4 py-6 text-center">
+                  <h1 className="text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-amber-200 to-amber-500 mb-2">
+                    HSK 2 NEW3.0 - Lesson 15
+                  </h1>
+                  <h2 className="text-lg text-amber-100/70 font-medium">
+                    Dilfuza Kāng lǎo shī bilan xitoy tilini o'rganmiz
+                  </h2>
+                </div>
+                
+                {/* Navigation */}
+                <div className="max-w-6xl mx-auto px-4 overflow-x-auto pb-4">
+                  <div className="flex space-x-2 min-w-max justify-center">
+                    {tabs.map(tab => {
+                      const Icon = tab.icon;
+                      const isActive = activeTab === tab.id;
+                      return (
+                        <button
+                          key={tab.id}
+                          onClick={() => setActiveTab(tab.id)}
+                          className={`flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-full transition-all duration-300 ${
+                            isActive 
+                              ? 'bg-amber-500 text-slate-900 shadow-lg shadow-amber-500/20' 
+                              : 'bg-slate-800 text-slate-400 hover:bg-slate-700 hover:text-amber-300 border border-slate-700'
+                          }`}
+                        >
+                          <Icon size={16} />
+                          {tab.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </header>
+
+              {/* Main Content Area */}
+              <main className="max-w-6xl mx-auto px-4 py-8 min-h-[calc(100vh-250px)]">
+                {activeTab === 'flashcards' && <Flashcards />}
+                {activeTab === 'vocabQuiz' && <QuizComponent data={vocabQuizData} title="Lug'at testi (Vocab Quiz)" langConstraint="uz_only" />}
+                {activeTab === 'dialogues' && <Dialogues />}
+                {activeTab === 'grammar' && <Grammar />}
+                {activeTab === 'grammarQuiz' && <QuizComponent data={grammarQuizData} title="Grammatika testi (Grammar Quiz)" langConstraint="chinese_only" />}
+                {activeTab === 'fillBlanks' && <QuizComponent data={fillBlanksData} title="So'zlarni to'ldirish (Fill in the Blanks)" langConstraint="mixed" />}
+              </main>
+
+              {/* Footer */}
+              <footer className="bg-slate-950 border-t border-slate-800 py-8 text-center text-slate-500 mt-auto">
+                <div className="max-w-6xl mx-auto px-4">
+                  <p className="mb-2">HSK 2 NEW3.0 - Lesson 15</p>
+                  <p>© 2026 Dilfuza Kāng lǎo shī (telegram@diffila)</p>
+                </div>
+              </footer>
+
+            </div>
+          );
         }
 
-        // Initialize
-        document.addEventListener('DOMContentLoaded', updateUI);
+        // 挂载 React 应用
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
     </script>
 </body>
 </html>
