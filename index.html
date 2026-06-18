@@ -8,12 +8,12 @@
     <!-- 引入 Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     
-    <!-- 引入 React 和 ReactDOM -->
-    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
-    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <!-- 引入 React 和 ReactDOM (固定稳定版本以防止 CDN 自动更新导致的错误) -->
+    <script crossorigin src="https://unpkg.com/react@18.2.0/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18.2.0/umd/react-dom.production.min.js"></script>
     
-    <!-- 引入 Babel 以便在浏览器中编译 JSX -->
-    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <!-- 引入 Babel 稳定版本 -->
+    <script src="https://unpkg.com/@babel/standalone@7.23.9/babel.min.js"></script>
 
     <style>
         /* 3D 翻转卡片及滚动条样式 */
@@ -32,7 +32,8 @@
     <!-- React 应用的挂载点 -->
     <div id="root"></div>
 
-    <script type="text/babel">
+    <!-- 添加 data-type="module" 修复 import 模块语法错误 -->
+    <script type="text/babel" data-type="module">
         const { useState, useEffect } = React;
 
         // --- ICONS (替代 lucide-react) ---
